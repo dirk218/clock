@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AEI Clock</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AEI Clock">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f3864">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  var CLOCK = "https://script.google.com/macros/s/AKfycbyjEAFPgkGhMQXyQgij2oFKoDPfIJdJSrpwyfGEsl2V3plYePnFLWHqU5klKGVx7SHfyw/exec";
+  var fromHome = window.navigator.standalone === true ||
+                 window.matchMedia("(display-mode: standalone)").matches ||
+                 /[?&]go=1/.test(location.search);
+  if (fromHome) location.replace(CLOCK);
+</script>
+<style>
+  body{margin:0;background:#f4f3ef;color:#17191d;font:17px/1.5 system-ui,-apple-system,sans-serif}
+  header{background:#1f3864;color:#fff;padding:16px 20px;font-weight:800}
+  main{max-width:460px;margin:0 auto;padding:24px 20px 40px}
+  img{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 12px;box-shadow:0 4px 14px #0003}
+  h1{font-size:26px;text-align:center;margin:0 0 20px}
+  .box{background:#fff;border:1px solid #dcdad3;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .box b{display:block;margin-bottom:6px}
+  ol{margin:0;padding-left:22px}
+  a.btn{display:block;text-align:center;background:#1e8a3c;color:#fff;font-weight:800;font-size:20px;padding:18px;border-radius:16px;text-decoration:none;margin-top:18px}
+  .es{color:#5d626b;font-size:15px}
+</style>
+</head>
+<body>
+<header>AE Design &amp; Build</header>
+<main>
+  <img src="icon-180.png" alt="">
+  <h1>Add the crew clock to your phone</h1>
+  <div class="box"><b>iPhone (Safari)</b>
+    <ol><li>Tap the Share button <span aria-hidden="true">⬆︎</span> at the bottom.</li>
+        <li>Tap <b style="display:inline">Add to Home Screen</b>, then <b style="display:inline">Add</b>.</li></ol>
+    <p class="es">Toque Compartir ⬆︎ y luego "Agregar a inicio".</p></div>
+  <div class="box"><b>Android (Chrome)</b>
+    <ol><li>Tap the menu <span aria-hidden="true">⋮</span> at the top right.</li>
+        <li>Tap <b style="display:inline">Add to Home screen</b> (or Install app), then <b style="display:inline">Add</b>.</li></ol>
+    <p class="es">Toque el menú ⋮ y luego "Agregar a la pantalla principal".</p></div>
+  <p>Then open the clock from the <b style="display:inline">AEI Clock</b> icon every day.</p>
+  <a class="btn" href="?go=1">Open the clock now</a>
+</main>
+</body>
+</html>
