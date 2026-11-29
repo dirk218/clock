@@ -7,51 +7,163 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AEI Clock">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1f3864">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>
-  var CLOCK = "https://script.google.com/macros/s/AKfycbyjEAFPgkGhMQXyQgij2oFKoDPfIJdJSrpwyfGEsl2V3plYePnFLWHqU5klKGVx7SHfyw/exec";
-  var fromHome = window.navigator.standalone === true ||
-                 window.matchMedia("(display-mode: standalone)").matches ||
-                 /[?&]go=1/.test(location.search);
-  if (fromHome) location.replace(CLOCK);
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;background:#f4f3ef;color:#17191d;font:17px/1.5 system-ui,-apple-system,sans-serif}
-  header{background:#1f3864;color:#fff;padding:16px 20px;font-weight:800}
-  main{max-width:460px;margin:0 auto;padding:24px 20px 40px}
-  img{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 12px;box-shadow:0 4px 14px #0003}
-  h1{font-size:26px;text-align:center;margin:0 0 20px}
-  .box{background:#fff;border:1px solid #dcdad3;border-radius:16px;padding:16px 18px;margin-bottom:14px}
-  .box b{display:block;margin-bottom:6px}
-  ol{margin:0;padding-left:22px}
-  a.btn{display:block;text-align:center;background:#1e8a3c;color:#fff;font-weight:800;font-size:20px;padding:18px;border-radius:16px;text-decoration:none;margin-top:18px}
-  .es{color:#5d626b;font-size:15px}
+:root{--bg:#f4f3ef;--card:#fff;--ink:#17191d;--mut:#5d626b;--line:#dcdad3;--navy:#1f3864;--go:#1e8a3c;--stop:#c62828;--sw:#1f5fbf;--warn:#fff1cc;--warnink:#6b4b00}
+@media (prefers-color-scheme:dark){:root{--bg:#14161b;--card:#1e2128;--ink:#eef0f4;--mut:#a3a9b4;--line:#30343d;--warn:#3a3115;--warnink:#ffd98a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Archivo,system-ui,sans-serif}
+.phone{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header b{font-weight:800}
+.lang{display:flex;border:1.5px solid #ffffff80;border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:6px 12px;font-size:14px;font-weight:700;color:#fff}
+.lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+main{flex:1;padding:22px 18px 28px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:800}
+.sub{color:var(--mut);margin:0}
+.big{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;border-radius:18px;font-size:24px;font-weight:800;color:#fff;text-align:center;padding:10px 16px;box-shadow:0 3px 0 #0003}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.go{background:var(--go)}.stop{background:var(--stop)}.sw{background:var(--sw)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;min-height:60px;font-size:19px}
+label.l{font-weight:700;font-size:15px;color:var(--mut);display:block;margin-bottom:6px}
+select{width:100%;min-height:62px;font:700 21px Archivo,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0 14px}
+.pin{display:flex;justify-content:center;gap:14px;margin:6px 0}
+.pin i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);display:block}
+.pin i.f{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.key{all:unset;box-sizing:border-box;cursor:pointer;min-height:70px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700}
+.key:active{background:var(--line)}
+.key.s{font-size:17px;color:var(--mut)}
+.loc{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px;font-size:16px}
+.loc.ok{background:#e3f3e7;color:#14532d}
+.loc.bad{background:var(--warn);color:var(--warnink)}
+.loc.wait{background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:4px;background:currentColor}
+.wait .dot{animation:p 1s infinite alternate}@keyframes p{to{opacity:.25}}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row span:last-child{font-weight:700;white-space:nowrap}
+.err{color:var(--stop);font-weight:700;text-align:center;min-height:24px;margin:0}
+.stamp{font-size:15px;color:var(--mut)}
+.busy{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800}
+.busy.on{display:flex}
+.tip{font-size:15px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tip b{color:var(--ink)}
 </style>
 </head>
 <body>
-<header>AE Design &amp; Build</header>
-<main>
-  <img src="icon-180.png" alt="">
-  <h1>Add the crew clock to your phone</h1>
-  <div class="box"><b>iPhone (Safari)</b>
-    <ol><li>Tap the Share button <span aria-hidden="true">⬆︎</span> at the bottom.</li>
-        <li>Tap <b style="display:inline">Add to Home Screen</b>, then <b style="display:inline">Add</b>.</li></ol>
-    <p class="es">Toque Compartir ⬆︎ y luego "Agregar a inicio".</p></div>
-  <div class="box"><b>Samsung (Samsung Internet)</b>
-    <ol><li>Tap the menu <span aria-hidden="true">☰</span> at the bottom right.</li>
-        <li>Tap <b style="display:inline">Add page to</b>, then <b style="display:inline">Home screen</b>, then <b style="display:inline">Add</b>.</li></ol>
-    <p class="es">Toque el menú ☰ abajo a la derecha, luego "Agregar página a" y "Pantalla de inicio".</p></div>
-  <div class="box"><b>Android (Chrome)</b>
-    <ol><li>Tap the menu <span aria-hidden="true">⋮</span> at the top right.</li>
-        <li>Tap <b style="display:inline">Add to Home screen</b> (or Install app), then <b style="display:inline">Add</b>.</li></ol>
-    <p class="es">Toque el menú ⋮ y luego "Agregar a la pantalla principal".</p></div>
-  <p class="es">If you opened this link inside another app, open it in Chrome or Samsung Internet first. / Si abrió este enlace dentro de otra aplicación, ábralo primero en Chrome o Samsung Internet.</p>
-  <p>Then open the clock from the <b style="display:inline">AEI Clock</b> icon every day.</p>
-  <a class="btn" href="?go=1">Open the clock now</a>
-</main>
+<div class="phone">
+  <header><b>AE Design &amp; Build</b>
+    <div class="lang"><button id="en" aria-pressed="true">EN</button><button id="es" aria-pressed="false">ES</button></div>
+  </header>
+  <main id="screen"></main>
+</div>
+<div class="busy" id="busy"><span id="busyText">…</span></div>
+<script>
+{
+const T={
+en:{pinT:"Enter your PIN",pinS:"Your 4-digit code",clr:"Clear",bad:"PIN not found. Try again.",hi:"Hi",off:"You are not clocked in",job:"Job",in:"Clock In",chk:"Checking your location…",ok:"Location found",okSub:"Your location is saved with your punch.",flag:"Your supervisor will review this punch.",noloc:"Location is off. Turn on Location for your browser to clock in.",on:"On the clock",since:"Clocked in at",at:"since",sw:"Switch Job",out:"Clock Out",swT:"Which job are you moving to?",swGo:"Start this job",cancel:"Cancel",outT:"Clock out now?",outS:"Make sure you are done for the day.",yes:"Yes, clock out",no:"No, go back",doneT:"You are clocked out",today:"Today",week:"This week",hrs:"hrs",bye:"Done",exit:"Sign out",saving:"Saving…",net:"No connection. Try again.",again:"Try again",tip:"<b>Save this to your home screen:</b> iPhone: Share ⬆︎ › Add to Home Screen. Samsung Internet: ☰ › Add page to › Home screen. Chrome: ⋮ › Add to Home screen."},
+es:{pinT:"Ingrese su PIN",pinS:"Su código de 4 dígitos",clr:"Borrar",bad:"PIN no encontrado. Intente otra vez.",hi:"Hola",off:"No ha marcado entrada",job:"Trabajo",in:"Marcar Entrada",chk:"Revisando su ubicación…",ok:"Ubicación encontrada",okSub:"Su ubicación se guarda con su registro.",flag:"Su supervisor revisará este registro.",noloc:"La ubicación está apagada. Active la ubicación del navegador para marcar entrada.",on:"Trabajando",since:"Entrada a las",at:"desde",sw:"Cambiar Trabajo",out:"Marcar Salida",swT:"¿A qué trabajo se cambia?",swGo:"Empezar este trabajo",cancel:"Cancelar",outT:"¿Marcar salida ahora?",outS:"Asegúrese de que terminó por hoy.",yes:"Sí, marcar salida",no:"No, regresar",doneT:"Salida registrada",today:"Hoy",week:"Esta semana",hrs:"hrs",bye:"Listo",exit:"Salir",saving:"Guardando…",net:"Sin conexión. Intente otra vez.",again:"Intentar otra vez",tip:"<b>Guárdelo en la pantalla de inicio:</b> iPhone: Compartir ⬆︎ › Agregar a inicio. Samsung Internet: ☰ › Agregar página a › Pantalla de inicio. Chrome: ⋮ › Agregar a la pantalla principal."}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const S={lang:store.get("aeiLang")||"en",pin:"",err:"",view:"pin",token:store.get("aeiToken"),st:null,sel:"",loc:null,locState:"",flag:"",last:null};
+const el=document.getElementById("screen");
+const t=k=>T[S.lang][k];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=ms=>new Date(ms).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
+const opts=sel=>S.st.jobs.map(j=>`<option${j===sel?" selected":""}>${esc(j)}</option>`).join("");
+function busy(on){document.getElementById("busyText").textContent=t("saving");document.getElementById("busy").classList.toggle("on",on)}
+const API="https://script.google.com/macros/s/AKfycbyjEAFPgkGhMQXyQgij2oFKoDPfIJdJSrpwyfGEsl2V3plYePnFLWHqU5klKGVx7SHfyw/exec";
+function call(fn,args,ok){busy(true);fetch(API,{method:"POST",body:JSON.stringify({fn:fn,args:args})}).then(r=>r.json()).then(r=>{busy(false);if(r&&r.signedOut){signOut();return}ok(r)}).catch(()=>{busy(false);S.err=t("net");render()})}
+function getLoc(){
+  S.loc=null;S.locState="wait";render();
+  if(!navigator.geolocation){S.locState="off";render();return}
+  navigator.geolocation.getCurrentPosition(p=>{S.loc={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};S.locState="ok";render()},
+    ()=>{S.locState="off";render()},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+function locBox(){
+  if(S.locState==="wait")return `<div class="loc wait"><span class="dot"></span><span>${t("chk")}</span></div>`;
+  if(S.locState==="ok")return `<div class="loc ok"><span class="dot"></span><span><b>${t("ok")}</b><br>${t("okSub")}</span></div>`;
+  if(S.locState==="off")return `<div class="loc bad"><span class="dot"></span><span>${t("noloc")} <button class="btn ghost" id="retry" style="min-height:44px;font-size:16px;margin-top:8px">${t("again")}</button></span></div>`;
+  return "";
+}
+const canPunch=()=>S.locState==="ok";
+const standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+function render(){
+  document.documentElement.lang=S.lang;
+  let h="";const st=S.st;
+  if(S.view==="pin"){
+    h=`<h1>${t("pinT")}</h1><p class="sub">${t("pinS")}</p>
+    <div class="pin">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?"f":""}"></i>`).join("")}</div>
+    <p class="err">${esc(S.err)}</p>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join("")}
+    <button class="key s" data-k="c">${t("clr")}</button><button class="key" data-k="0">0</button><button class="key s" data-k="b">⌫</button></div>${standalone?"":`<div class="tip">${t("tip")}</div>`}`;
+  }else if(S.view==="home"){
+    h=`<h1>${t("hi")}, ${esc(st.name)}</h1><p class="sub">${t("off")}</p>
+    <div class="card"><label class="l" for="job">${t("job")}</label><select id="job">${opts(S.sel)}</select></div>
+    ${locBox()}<p class="err">${esc(S.err)}</p>
+    <button class="btn go" id="in" ${canPunch()?"":"disabled"}>${t("in")}</button>
+    <button class="btn ghost" id="exit">${t("exit")}</button>`;
+  }else if(S.view==="on"){
+    h=`<p class="sub">${t("on")}${S.flag?" · "+t("flag"):""}</p>
+    <div class="card"><div class="big" id="tick">${dur(Date.now()-st.since)}</div><p class="stamp">${t("since")} ${fmt(st.since)}</p></div>
+    <div class="card"><label class="l">${t("job")}</label><div style="font-size:26px;font-weight:800">${esc(st.job)}</div><p class="stamp">${t("at")} ${fmt(st.jobSince)}</p></div>
+    <p class="err">${esc(S.err)}</p>
+    <button class="btn sw" id="sw">${t("sw")}</button>
+    <button class="btn stop" id="out">${t("out")}</button>`;
+  }else if(S.view==="switch"){
+    h=`<h1>${t("swT")}</h1><div class="card"><select id="job2">${opts(S.sel)}</select></div>
+    ${locBox()}<p class="err">${esc(S.err)}</p>
+    <button class="btn sw" id="swgo" ${canPunch()?"":"disabled"}>${t("swGo")}</button>
+    <button class="btn ghost" id="back">${t("cancel")}</button>`;
+  }else if(S.view==="outq"){
+    h=`<h1>${t("outT")}</h1><p class="sub">${t("outS")}</p>
+    <div class="card"><div class="big">${fmt(Date.now())}</div></div>
+    ${locBox()}<p class="err">${esc(S.err)}</p>
+    <button class="btn stop" id="yes" ${canPunch()?"":"disabled"}>${t("yes")}</button>
+    <button class="btn ghost" id="back">${t("no")}</button>`;
+  }else if(S.view==="done"){
+    h=`<h1>${t("doneT")}</h1>
+    <div class="card"><div class="row"><span>${t("today")}</span><span>${st.today.toFixed(2)} ${t("hrs")}</span></div>
+    <div class="row"><span>${t("week")}</span><span>${st.week.toFixed(2)} ${t("hrs")}</span></div></div>
+    <button class="btn ghost" id="bye">${t("bye")}</button>`;
+  }
+  el.innerHTML=h;
+}
+function show(st){S.st=st;S.err="";S.sel=st.defaultJob;S.view=st.clockedIn?"on":"home";if(!st.clockedIn)getLoc();else render()}
+function signOut(){if(S.token)fetch(API,{method:"POST",body:JSON.stringify({fn:"apiSignOut",args:[S.token]})}).catch(()=>{});store.del("aeiToken");S.token=null;S.st=null;S.pin="";S.view="pin";render()}
+el.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k){const k=b.dataset.k;S.err="";
+    if(k==="c")S.pin="";else if(k==="b")S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=k;
+    if(S.pin.length===4){const p=S.pin;S.pin="";call("apiLogin",[p],r=>{if(!r.ok){S.err=t("bad");render();return}S.token=r.token;store.set("aeiToken",r.token);show(r.state)});}
+    render();return}
+  const id=b.id;S.err="";
+  if(id==="retry")getLoc();
+  else if(id==="in")call("apiPunch",[S.token,"in",document.getElementById("job").value,S.loc],r=>{if(!r.ok){S.err=t("net");render();return}S.flag=r.flag;S.st=r.state;S.view="on";render()});
+  else if(id==="sw"){S.sel=S.st.jobs.find(j=>j!==S.st.job)||S.st.job;S.view="switch";getLoc()}
+  else if(id==="swgo")call("apiPunch",[S.token,"switch",document.getElementById("job2").value,S.loc],r=>{if(!r.ok){S.err=t("net");render();return}S.flag=r.flag;S.st=r.state;S.view="on";render()});
+  else if(id==="out"){S.view="outq";getLoc()}
+  else if(id==="yes")call("apiPunch",[S.token,"out","",S.loc],r=>{if(!r.ok){S.err=t("net");render();return}S.st=r.state;S.view="done";render()});
+  else if(id==="back"){S.view="on";render()}
+  else if(id==="bye"){S.view="home";S.sel=S.st.defaultJob;getLoc()}
+  else if(id==="exit")signOut();
+});
+el.addEventListener("change",e=>{if(e.target.id==="job"||e.target.id==="job2")S.sel=e.target.value});
+function setLang(l){S.lang=l;store.set("aeiLang",l);document.getElementById("en").setAttribute("aria-pressed",l==="en");document.getElementById("es").setAttribute("aria-pressed",l==="es");render()}
+document.getElementById("en").onclick=()=>setLang("en");
+document.getElementById("es").onclick=()=>setLang("es");
+setInterval(()=>{const x=document.getElementById("tick");if(x&&S.st&&S.st.since)x.textContent=dur(Date.now()-S.st.since)},20000);
+setLang(S.lang);
+if(S.token)call("apiState",[S.token],r=>{if(r.ok)show(r.state)});
+}
+</script>
 </body>
 </html>

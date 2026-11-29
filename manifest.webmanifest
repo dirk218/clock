@@ -1,7 +1,7 @@
 {
   "name": "AEI Crew Clock",
   "short_name": "AEI Clock",
-  "start_url": "./?go=1",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#1f3864",
